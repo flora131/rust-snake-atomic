@@ -1,1 +1,19 @@
 target
+research/.deep-research-*/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python packaging/build artifacts
+build/
+dist/
+*.egg-info/
