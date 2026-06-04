@@ -1,11 +1,7 @@
-import pygame
+from helpers import body_positions
 
 from snake_game.game import Game
 from snake_game.snake import Block, Direction
-
-
-def body_positions(game: Game) -> list[tuple[int, int]]:
-    return [(block.x, block.y) for block in game.snake.body]
 
 
 class StubRandom:
@@ -30,19 +26,10 @@ def test_initial_game_state_uses_rust_fixtures() -> None:
     assert body_positions(game) == [(4, 2), (3, 2), (2, 2)]
 
 
-def test_non_arrow_key_is_ignored() -> None:
-    game = Game(20, 20)
-
-    game.key_pressed(pygame.K_a)
-
-    assert body_positions(game) == [(4, 2), (3, 2), (2, 2)]
-    assert game.snake.head_direction() is Direction.RIGHT
-
-
 def test_reverse_direction_key_is_ignored() -> None:
     game = Game(20, 20)
 
-    game.key_pressed(pygame.K_LEFT)
+    game.request_direction(Direction.LEFT)
 
     assert body_positions(game) == [(4, 2), (3, 2), (2, 2)]
     assert game.snake.head_direction() is Direction.RIGHT
@@ -52,7 +39,7 @@ def test_valid_arrow_key_immediately_moves_once() -> None:
     game = Game(20, 20)
     game.waiting_time = 0.19
 
-    game.key_pressed(pygame.K_UP)
+    game.request_direction(Direction.UP)
 
     assert game.snake.head_direction() is Direction.UP
     assert body_positions(game) == [(4, 1), (4, 2), (3, 2)]
@@ -63,7 +50,7 @@ def test_input_is_ignored_during_game_over() -> None:
     game = Game(20, 20)
     game.is_game_over = True
 
-    game.key_pressed(pygame.K_UP)
+    game.request_direction(Direction.UP)
 
     assert body_positions(game) == [(4, 2), (3, 2), (2, 2)]
     assert game.snake.head_direction() is Direction.RIGHT

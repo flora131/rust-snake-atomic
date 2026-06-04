@@ -1,8 +1,8 @@
-from snake_game.snake import Block, Direction, Snake
+import pytest
 
+from helpers import body_positions
 
-def body_positions(snake: Snake) -> list[tuple[int, int]]:
-    return [(block.x, block.y) for block in snake.body]
+from snake_game.snake import Block, Direction, MissingRemovedTailError, Snake
 
 
 def test_direction_opposite_mappings() -> None:
@@ -49,6 +49,15 @@ def test_restore_last_removed_grows_by_reappending_tail() -> None:
     snake.restore_last_removed()
 
     assert body_positions(snake) == [(5, 2), (4, 2), (3, 2), (2, 2)]
+
+
+def test_restore_last_removed_without_removed_tail_raises_domain_error() -> None:
+    snake = Snake(2, 2)
+
+    with pytest.raises(MissingRemovedTailError) as exc_info:
+        snake.restore_last_removed()
+
+    assert isinstance(exc_info.value, RuntimeError)
 
 
 def test_is_overlap_except_tail_excludes_only_tail() -> None:

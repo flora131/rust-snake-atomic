@@ -6,21 +6,39 @@ import pygame
 
 from snake_game.drawing import rust_color_to_pygame, to_gui_coord_u32
 from snake_game.game import Game
+from snake_game.snake import Direction
 
 BACK_COLOR = rust_color_to_pygame((0.204, 0.286, 0.369, 1.0))
 DISPLAY_FLAGS = pygame.SCALED
 
 
-def main() -> None:
-    width, height = 20, 20
+KEY_DIRECTIONS: dict[int, Direction] = {
+    pygame.K_UP: Direction.UP,
+    pygame.K_DOWN: Direction.DOWN,
+    pygame.K_LEFT: Direction.LEFT,
+    pygame.K_RIGHT: Direction.RIGHT,
+}
 
-    pygame.init()
+
+def direction_from_key(key: int) -> Direction | None:
+    return KEY_DIRECTIONS.get(key)
+
+
+def create_window(width: int, height: int) -> pygame.Surface:
     window = pygame.display.set_mode(
         (to_gui_coord_u32(width), to_gui_coord_u32(height)),
         flags=DISPLAY_FLAGS,
         vsync=1,
     )
     pygame.display.set_caption("Rust Snake")
+    return window
+
+
+def main() -> None:
+    width, height = 20, 20
+
+    pygame.init()
+    window = create_window(width, height)
     clock = pygame.time.Clock()
 
     game = Game(width, height)
@@ -35,7 +53,9 @@ def main() -> None:
                     if event.key == pygame.K_ESCAPE:
                         running = False
                     else:
-                        game.key_pressed(event.key)
+                        direction = direction_from_key(event.key)
+                        if direction is not None:
+                            game.request_direction(direction)
 
             window.fill(BACK_COLOR)
             game.draw(window)

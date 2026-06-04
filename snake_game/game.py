@@ -5,9 +5,7 @@ from __future__ import annotations
 import random
 from typing import Protocol
 
-import pygame
-
-from snake_game.drawing import draw_block, draw_rectange, rust_color_to_pygame
+from snake_game.drawing import draw_block, draw_rectangle, rust_color_to_pygame
 from snake_game.snake import Direction, Snake
 
 FOOD_COLOR = rust_color_to_pygame((0.90, 0.49, 0.13, 1.0))
@@ -42,29 +40,16 @@ class Game:
         self.waiting_time = 0.0
         self.rng = rng if rng is not None else random.Random()
 
-    def key_pressed(self, key: int) -> None:
+    def request_direction(self, direction: Direction) -> None:
         if self.is_game_over:
             return
 
-        if key == pygame.K_UP:
-            requested_direction = Direction.UP
-        elif key == pygame.K_DOWN:
-            requested_direction = Direction.DOWN
-        elif key == pygame.K_LEFT:
-            requested_direction = Direction.LEFT
-        elif key == pygame.K_RIGHT:
-            requested_direction = Direction.RIGHT
-        else:
-            # Ignore other keys
+        if direction == self.snake.head_direction().opposite():
             return
 
-        if requested_direction == self.snake.head_direction().opposite():
-            return
+        self.update_snake(direction)
 
-        # Check if the snake hits the border
-        self.update_snake(requested_direction)
-
-    def draw(self, surface: pygame.Surface) -> None:
+    def draw(self, surface: object) -> None:
         self.snake.draw(surface)
 
         # Draw the food
@@ -72,14 +57,14 @@ class Game:
             draw_block(FOOD_COLOR, self.food_x, self.food_y, surface)
 
         # Draw the border
-        draw_rectange(BORDER_COLOR, 0, 0, self.width, 1, surface)
-        draw_rectange(BORDER_COLOR, 0, self.height - 1, self.width, 1, surface)
-        draw_rectange(BORDER_COLOR, 0, 0, 1, self.height, surface)
-        draw_rectange(BORDER_COLOR, self.width - 1, 0, 1, self.height, surface)
+        draw_rectangle(BORDER_COLOR, 0, 0, self.width, 1, surface)
+        draw_rectangle(BORDER_COLOR, 0, self.height - 1, self.width, 1, surface)
+        draw_rectangle(BORDER_COLOR, 0, 0, 1, self.height, surface)
+        draw_rectangle(BORDER_COLOR, self.width - 1, 0, 1, self.height, surface)
 
         # Draw a game-over rectangle
         if self.is_game_over:
-            draw_rectange(GAMEOVER_COLOR, 0, 0, self.width, self.height, surface)
+            draw_rectangle(GAMEOVER_COLOR, 0, 0, self.width, self.height, surface)
 
     def update(self, delta_time: float) -> None:
         self.waiting_time += delta_time

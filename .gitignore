@@ -1,4 +1,6 @@
 target
+context-build/
+rfc-iteration-*/
 research/.deep-research-*/
 
 # Python caches

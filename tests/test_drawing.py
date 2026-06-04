@@ -1,7 +1,7 @@
 from snake_game import game as game_module
 from snake_game.drawing import (
     block_rect,
-    rectange_rect,
+    rectangle_rect,
     rust_color_to_pygame,
     to_gui_coord,
     to_gui_coord_u32,
@@ -14,10 +14,10 @@ def test_to_gui_coord_matches_rust_block_size() -> None:
     assert to_gui_coord_u32(20) == 500
 
 
-def test_block_and_rectange_geometry_matches_grid_mapping() -> None:
+def test_block_and_rectangle_geometry_matches_grid_mapping() -> None:
     assert tuple(block_rect(3, 2)) == (75, 50, 25, 25)
-    assert tuple(rectange_rect(0, 19, 20, 1)) == (0, 475, 500, 25)
-    assert tuple(rectange_rect(19, 0, 1, 20)) == (475, 0, 25, 500)
+    assert tuple(rectangle_rect(0, 19, 20, 1)) == (0, 475, 500, 25)
+    assert tuple(rectangle_rect(19, 0, 1, 20)) == (475, 0, 25, 500)
 
 
 def test_rust_normalized_colors_convert_to_pygame_channels() -> None:
@@ -36,13 +36,13 @@ def test_game_draw_order_is_snake_food_borders_then_overlay(monkeypatch) -> None
     def draw_block(color: object, x: int, y: int, surface: object) -> None:
         calls.append(("food", (color, x, y)))
 
-    def draw_rectange(color: object, x: int, y: int, width: int, height: int, surface: object) -> None:
+    def draw_rectangle(color: object, x: int, y: int, width: int, height: int, surface: object) -> None:
         label = "overlay" if color == GAMEOVER_COLOR else "border"
         calls.append((label, (color, x, y, width, height)))
 
     game.snake.draw = draw_snake  # type: ignore[method-assign]
     monkeypatch.setattr(game_module, "draw_block", draw_block)
-    monkeypatch.setattr(game_module, "draw_rectange", draw_rectange)
+    monkeypatch.setattr(game_module, "draw_rectangle", draw_rectangle)
 
     game.draw(object())  # type: ignore[arg-type]
 

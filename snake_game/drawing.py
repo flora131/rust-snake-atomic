@@ -29,7 +29,7 @@ def block_rect(x: int, y: int) -> pygame.Rect:
     return pygame.Rect(to_gui_coord(x), to_gui_coord(y), BLOCK_SIZE, BLOCK_SIZE)
 
 
-def rectange_rect(start_x: int, start_y: int, width: int, height: int) -> pygame.Rect:
+def rectangle_rect(start_x: int, start_y: int, width: int, height: int) -> pygame.Rect:
     return pygame.Rect(
         to_gui_coord(start_x),
         to_gui_coord(start_y),
@@ -38,11 +38,15 @@ def rectange_rect(start_x: int, start_y: int, width: int, height: int) -> pygame
     )
 
 
+# Backward-compatible aliases for the Rust typo retained during cleanup.
+rectange_rect = rectangle_rect
+
+
 def draw_block(color: Color, x: int, y: int, surface: pygame.Surface) -> None:
     pygame.draw.rect(surface, color, block_rect(x, y))
 
 
-def draw_rectange(
+def draw_rectangle(
     color: Color,
     start_x: int,
     start_y: int,
@@ -50,10 +54,13 @@ def draw_rectange(
     height: int,
     surface: pygame.Surface,
 ) -> None:
-    rect = rectange_rect(start_x, start_y, width, height)
+    rect = rectangle_rect(start_x, start_y, width, height)
     if len(color) == 4 and color[3] < 255:
         overlay = pygame.Surface(rect.size, pygame.SRCALPHA)
         overlay.fill(color)
         surface.blit(overlay, rect.topleft)
         return
     pygame.draw.rect(surface, color, rect)
+
+
+draw_rectange = draw_rectangle
